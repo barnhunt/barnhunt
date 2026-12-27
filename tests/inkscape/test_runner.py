@@ -22,6 +22,7 @@ from barnhunt.inkscape.runner import ExportPdfCommand_0_9x
 from barnhunt.inkscape.runner import ExportPdfCommand_1_0
 from barnhunt.inkscape.runner import get_default_inkscape_command
 from barnhunt.inkscape.runner import get_default_shell_mode
+from barnhunt.inkscape.runner import INKSCAPE_APIS
 from barnhunt.inkscape.runner import inkscape_runner
 from barnhunt.inkscape.runner import InkscapeApi
 from barnhunt.inkscape.runner import log_output
@@ -205,6 +206,23 @@ def test_log_output_squelches_cruft(caplog: pytest.LogCaptureFixture) -> None:
     caplog.set_level(logging.INFO)
     log_output("foo", cruft_patterns=(r"^foo$",))
     assert len(caplog.messages) == 0
+
+
+def test_shell_mode_missing_fonts_dir(caplog: pytest.LogCaptureFixture) -> None:
+    patterns = INKSCAPE_APIS["1.0"].shell_mode_cruft_patterns
+    prefix = "** (org.inkscape.Inkscape:1410): WARNING **: 21:16:02.332: "
+    missing = (
+        prefix
+        + "Fonts dir '/usr/share/inkscape/fonts' does not exist and will be ignored."
+    )
+    caplog.set_level(logging.INFO)
+    log_output(missing, patterns)
+    assert not caplog.messages
+
+    other = prefix + "Fonts dir '/usr/share/inkscape/fonts' is not readable."
+    log_output(f"{missing}\n{other}", patterns)
+    assert f"!! => {other}" in caplog.text
+    assert f"!! => {missing}" not in caplog.text
 
 
 @pytest.mark.parametrize(

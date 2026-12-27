@@ -161,6 +161,8 @@ INKSCAPE_APIS = {
         ),
         shell_mode_prompt="> ",
         shell_mode_cruft_patterns=(
+            r"Fonts dir '/usr/share/inkscape/fonts' "
+            r"does not exist and will be ignored\.$",
             r"^Inkscape interactive shell mode\.",
             r"^\s*Input of the form:",
             r"^\s*action1:arg1;",
